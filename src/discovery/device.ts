@@ -109,7 +109,7 @@ function parseDeviceInfo(xml: string): BraviaDeviceInfo | null {
     return null;
   }
 
-  const deviceInfo: BraviaDeviceInfo = {
+  const baseDeviceInfo: BraviaDeviceInfo = {
     friendlyName,
     manufacturer,
     modelName,
@@ -120,17 +120,13 @@ function parseDeviceInfo(xml: string): BraviaDeviceInfo | null {
   const modelNumber = extractXmlValue(xml, XML_PATTERNS.modelNumber);
   const serialNumber = extractXmlValue(xml, XML_PATTERNS.serialNumber);
 
-  if (modelDescription !== undefined) {
-    return { ...deviceInfo, modelDescription };
-  }
-  if (modelNumber !== undefined) {
-    return { ...deviceInfo, modelNumber };
-  }
-  if (serialNumber !== undefined) {
-    return { ...deviceInfo, serialNumber };
-  }
-
-  return deviceInfo;
+  // Build final device info with all available optional fields
+  return {
+    ...baseDeviceInfo,
+    ...(modelDescription !== undefined && modelDescription !== '' ? { modelDescription } : {}),
+    ...(modelNumber !== undefined && modelNumber !== '' ? { modelNumber } : {}),
+    ...(serialNumber !== undefined && serialNumber !== '' ? { serialNumber } : {}),
+  };
 }
 
 /**
